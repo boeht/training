@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Leviate Air Group — FlyMore Objection Simulator</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f5f4f0;
+    --surface: #ffffff;
+    --surface-2: #f0efe9;
+    --border: rgba(0,0,0,0.10);
+    --border-md: rgba(0,0,0,0.18);
+    --text-primary: #1a1a18;
+    --text-secondary: #6b6b65;
+    --text-muted: #9b9b94;
+    --green: #1D9E75;
+    --green-light: #E1F5EE;
+    --green-dark: #0F6E56;
+    --green-deep: #085041;
+    --amber: #BA7517;
+    --amber-light: #FAEEDA;
+    --amber-dark: #854F0B;
+    --coral: #D85A30;
+    --coral-light: #FAECE7;
+    --coral-dark: #993C1D;
+    --radius: 10px;
+    --radius-lg: 14px;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text-primary);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  header {
+    background: var(--surface);
+    border-bottom: 0.5px solid var(--border);
+    padding: 0 2rem;
+    height: 58px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .logo-mark {
+    width: 28px;
+    height: 28px;
+    background: var(--text-primary);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .logo-mark svg { width: 16px; height: 16px; fill: #fff; }
+
+  .logo-text {
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--text-primary);
+  }
+
+  .logo-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: 400;
+  }
+
+  .header-right {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  main {
+    flex: 1;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 2.5rem 1rem 4rem;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 640px;
+  }
+
+  /* ── Level select ── */
+  .level-hero {
+    text-align: center;
+    margin-bottom: 2.5rem;
+  }
+
+  .level-hero h1 {
+    font-size: 26px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    color: var(--text-primary);
+    margin-bottom: 0.4rem;
+  }
+
+  .level-hero p {
+    font-size: 14px;
+    color: var(--text-secondary);
+  }
+
+  .level-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 1.5rem;
+  }
+
+  .level-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem 1rem;
+    cursor: pointer;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    text-align: left;
+    outline: none;
+  }
+
+  .level-card:hover { border-color: var(--border-md); box-shadow: 0 2px 12px rgba(0,0,0,0.06); }
+  .level-card.active-beginner     { border-color: var(--green);  box-shadow: 0 0 0 3px rgba(29,158,117,0.12); }
+  .level-card.active-intermediate { border-color: var(--amber);  box-shadow: 0 0 0 3px rgba(186,117,23,0.12); }
+  .level-card.active-advanced     { border-color: var(--coral);  box-shadow: 0 0 0 3px rgba(216,90,48,0.12); }
+
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 20px;
+    margin-bottom: 0.75rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .badge-b { background: var(--green-light);  color: var(--green-dark); }
+  .badge-i { background: var(--amber-light);  color: var(--amber-dark); }
+  .badge-a { background: var(--coral-light);  color: var(--coral-dark); }
+
+  .level-card-title { font-size: 14px; font-weight: 600; color: var(--text-primary); margin-bottom: 0.35rem; }
+  .level-card-desc  { font-size: 12px; color: var(--text-secondary); line-height: 1.55; }
+
+  .start-btn {
+    width: 100%;
+    padding: 0.85rem;
+    background: var(--text-primary);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius);
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    opacity: 0.35;
+    pointer-events: none;
+    transition: opacity 0.15s, background 0.15s;
+    letter-spacing: -0.01em;
+  }
+
+  .start-btn.ready { opacity: 1; pointer-events: all; }
+  .start-btn.ready:hover { background: #333330; }
+
+  /* ── Sim screen ── */
+  .sim-screen { display: none; }
+
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+  }
+
+  .progress-wrap { height: 3px; background: var(--border); border-radius: 2px; margin-bottom: 1rem; }
+  .progress-fill { height: 100%; border-radius: 2px; transition: width 0.4s ease; }
+  .fill-b { background: var(--green); }
+  .fill-i { background: var(--amber); }
+  .fill-a { background: var(--coral); }
+
+  .scenario-label { font-size: 12px; color: var(--text-muted); letter-spacing: 0.06em; text-transform: uppercase; }
+  .level-pill-sm  { font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 20px; letter-spacing: 0.04em; text-transform: uppercase; }
+
+  .score-row { display: flex; gap: 5px; margin-bottom: 1.25rem; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--border-md); transition: background 0.3s; }
+  .dot-correct { background: var(--green); }
+  .dot-wrong   { background: var(--coral); }
+
+  .client-card {
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    border: 0.5px solid var(--border);
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1.25rem;
+    border-left-width: 3px;
+  }
+
+  .client-card.bdr-b { border-left-color: var(--green); }
+  .client-card.bdr-i { border-left-color: var(--amber); }
+  .client-card.bdr-a { border-left-color: var(--coral); }
+
+  .client-header { display: flex; align-items: center; gap: 10px; margin-bottom: 0.65rem; }
+
+  .avatar {
+    width: 36px; height: 36px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 600; flex-shrink: 0;
+  }
+
+  .av-b { background: #9FE1CB; color: var(--green-dark); }
+  .av-i { background: #FAC775; color: var(--amber-dark); }
+  .av-a { background: #F5C4B3; color: var(--coral-dark); }
+
+  .client-name { font-size: 14px; font-weight: 600; color: var(--text-primary); }
+  .client-type { font-size: 12px; color: var(--text-secondary); }
+
+  .context-tag {
+    display: inline-block;
+    font-size: 11px;
+    color: var(--text-muted);
+    background: var(--surface-2);
+    border: 0.5px solid var(--border);
+    border-radius: 4px;
+    padding: 2px 8px;
+    margin-bottom: 0.65rem;
+  }
+
+  .client-quote {
+    font-size: 15px;
+    color: var(--text-primary);
+    line-height: 1.65;
+    font-style: italic;
+  }
+
+  .options-label { font-size: 11px; color: var(--text-muted); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 0.65rem; }
+
+  .options { display: flex; flex-direction: column; gap: 9px; margin-bottom: 1.25rem; }
+
+  .opt-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0.9rem 1.1rem;
+    text-align: left;
+    cursor: pointer;
+    font-size: 14px;
+    color: var(--text-primary);
+    line-height: 1.55;
+    transition: border-color 0.12s, background 0.12s;
+    font-family: inherit;
+  }
+
+  .opt-btn:hover:not(:disabled) { border-color: var(--border-md); background: var(--surface-2); }
+  .opt-btn:disabled { cursor: default; }
+  .opt-correct  { border-color: var(--green) !important; background: var(--green-light) !important; color: var(--green-deep) !important; }
+  .opt-wrong    { border-color: var(--coral) !important; background: var(--coral-light) !important; color: var(--coral-dark) !important; }
+  .opt-reveal   { border-color: var(--green) !important; background: var(--green-light) !important; color: var(--green-deep) !important; }
+
+  .feedback {
+    border-radius: var(--radius);
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.25rem;
+    font-size: 14px;
+    line-height: 1.65;
+    display: none;
+  }
+
+  .fb-correct { background: var(--green-light); border-left: 3px solid var(--green); color: var(--green-deep); }
+  .fb-wrong   { background: var(--coral-light);  border-left: 3px solid var(--coral);  color: var(--coral-dark); }
+  .fb-title   { font-weight: 600; margin-bottom: 0.3rem; font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; }
+
+  .next-btn {
+    background: var(--text-primary);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius);
+    padding: 0.8rem 1.5rem;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    display: none;
+    transition: background 0.15s;
+    font-family: inherit;
+  }
+
+  .next-btn:hover { background: #333330; }
+
+  /* ── Results ── */
+  .results-screen { display: none; }
+
+  .results-card {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 2.5rem 2rem;
+    text-align: center;
+  }
+
+  .results-badge { font-size: 11px; font-weight: 600; padding: 4px 12px; border-radius: 20px; display: inline-block; margin-bottom: 1.25rem; letter-spacing: 0.06em; text-transform: uppercase; }
+
+  .results-score { font-size: 56px; font-weight: 700; letter-spacing: -0.04em; color: var(--text-primary); line-height: 1; margin-bottom: 0.3rem; }
+  .results-denom { font-size: 14px; color: var(--text-muted); margin-bottom: 1.5rem; }
+  .results-verdict { font-size: 17px; font-weight: 600; color: var(--text-primary); margin-bottom: 0.5rem; letter-spacing: -0.02em; }
+  .results-note { font-size: 13px; color: var(--text-secondary); line-height: 1.65; max-width: 400px; margin: 0 auto 2rem; }
+
+  .results-btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+  .btn-primary {
+    background: var(--text-primary);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius);
+    padding: 0.75rem 1.5rem;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.15s;
+  }
+
+  .btn-primary:hover { background: #333330; }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--text-secondary);
+    border: 1px solid var(--border-md);
+    border-radius: var(--radius);
+    padding: 0.75rem 1.5rem;
+    font-size: 14px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: border-color 0.15s, color 0.15s;
+  }
+
+  .btn-secondary:hover { border-color: var(--text-primary); color: var(--text-primary); }
+
+  /* ── Dot score strip ── */
+  .score-dot-row { display: flex; gap: 5px; margin-bottom: 1.5rem; justify-content: center; }
+
+  footer {
+    text-align: center;
+    padding: 1.5rem;
+    font-size: 12px;
+    color: var(--text-muted);
+    border-top: 0.5px solid var(--border);
+    background: var(--surface);
+  }
+
+  @media (max-width: 540px) {
+    .level-grid { grid-template-columns: 1fr; }
+    main { padding: 1.5rem 1rem 3rem; }
+    header { padding: 0 1rem; }
+    .logo-sub { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-mark">
+      <svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+        <path d="M2 10 L8 3 L14 10 L11 10 L11 14 L5 14 L5 10 Z"/>
+      </svg>
+    </div>
+    <div>
+      <div class="logo-text">Leviate Air Group</div>
+      <div class="logo-sub">Sales Training</div>
+    </div>
+  </div>
+  <div class="header-right">FlyMore Objection Simulator</div>
+</header>
+
+<main>
+  <div class="container">
+
+    <!-- Level Select -->
+    <div id="level-screen">
+      <div class="level-hero">
+        <h1>Objection Simulator</h1>
+        <p>Real client scenarios. Real consequences. Select a difficulty to begin.</p>
+      </div>
+      <div class="level-grid">
+        <button class="level-card" id="card-beginner" onclick="selectLevel('beginner')">
+          <div class="badge badge-b">Beginner</div>
+          <div class="level-card-title">Clear signals</div>
+          <div class="level-card-desc">Direct objections, one clearly correct response. Builds foundational positioning instincts.</div>
+        </button>
+        <button class="level-card" id="card-intermediate" onclick="selectLevel('intermediate')">
+          <div class="badge badge-i">Intermediate</div>
+          <div class="level-card-title">Mixed signals</div>
+          <div class="level-card-desc">Two responses feel reasonable. Context is the differentiator. Tests judgment, not just instinct.</div>
+        </button>
+        <button class="level-card" id="card-advanced" onclick="selectLevel('advanced')">
+          <div class="badge badge-a">Advanced</div>
+          <div class="level-card-title">Ambiguous reads</div>
+          <div class="level-card-desc">High-stakes clients, layered objections, no easy out. Separates closers from order-takers.</div>
+        </button>
+      </div>
+      <button class="start-btn" id="start-btn" onclick="startSim()">Select a level to begin</button>
+    </div>
+
+    <!-- Sim Screen -->
+    <div class="sim-screen" id="sim-screen">
+      <div class="progress-wrap"><div class="progress-fill" id="progress-fill"></div></div>
+      <div class="top-bar">
+        <div class="scenario-label" id="scenario-label">Scenario 1 of 6</div>
+        <div class="level-pill-sm" id="level-pill"></div>
+      </div>
+      <div class="score-row" id="score-row"></div>
+      <div class="client-card" id="client-card">
+        <div class="client-header">
+          <div class="avatar" id="av"></div>
+          <div>
+            <div class="client-name" id="client-name"></div>
+            <div class="client-type" id="client-type"></div>
+          </div>
+        </div>
+        <div class="context-tag" id="context-tag"></div>
+        <div class="client-quote" id="client-quote"></div>
+      </div>
+      <div class="options-label">How do you respond?</div>
+      <div class="options" id="options"></div>
+      <div class="feedback" id="feedback">
+        <div class="fb-title" id="fb-title"></div>
+        <div id="fb-body"></div>
+      </div>
+      <button class="next-btn" id="next-btn" onclick="advance()">Next scenario →</button>
+    </div>
+
+    <!-- Results Screen -->
+    <div class="results-screen" id="results-screen">
+      <div class="results-card">
+        <div class="results-badge" id="res-badge"></div>
+        <div class="results-score" id="res-score"></div>
+        <div class="results-denom">correct answers</div>
+        <div class="score-dot-row" id="res-dots"></div>
+        <div class="results-verdict" id="res-verdict"></div>
+        <div class="results-note" id="res-note"></div>
+        <div class="results-btns">
+          <button class="btn-primary" onclick="restartSame()">Run again</button>
+          <button class="btn-secondary" onclick="goMenu()">Change level</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<footer>Leviate Air Group &mdash; Internal Training Tool &mdash; Not for distribution</footer>
+
+<script>
+const SCENARIOS = {
+  beginner: [
+    {
+      avatar:"JM", name:"James Mercer", type:"New FlyMore prospect — PE principal",
+      context:"First call, inbound referral",
+      quote:"I don't fly often enough to justify a membership. Maybe three or four trips a year.",
+      options:[
+        { text:"Three to four trips is actually the sweet spot. At that cadence the pricing lock-in and account management save you more than the fee on just two trips.", correct:true },
+        { text:"You're right — FlyMore is better for frequent flyers. Let's keep you on retail for now.", correct:false },
+        { text:"We can do a trial period so you can test it without committing.", correct:false },
+        { text:"What if we revisited the membership conversation in six months?", correct:false }
+      ],
+      correct_feedback:"You reframed his frequency as an asset, not a barrier. Three to four trips is exactly where the per-trip savings start to outrun the fee. You gave him a reason to recalculate — not a reason to stall.",
+      wrong_feedback:"Conceding this early signals you agree with his hesitation. The math actually works in his favor at three to four trips. Your job is to show that, not validate the exit."
+    },
+    {
+      avatar:"SR", name:"Sandra Reeves", type:"Existing retail client — COO",
+      context:"Warm outreach — two prior trips",
+      quote:"The membership feels like a lot of money sitting there unused.",
+      options:[
+        { text:"Let me pull your last two trips and show you what that spend looks like against the FlyMore rate. The numbers usually shift the conversation.", correct:true },
+        { text:"A lot of clients felt that way at first. Once they saw the savings it changed things.", correct:false },
+        { text:"What would make you feel more comfortable with the commitment?", correct:false },
+        { text:"The membership also includes concierge access and priority availability.", correct:false }
+      ],
+      correct_feedback:"You anchored to her actual behavior — her own trips — and turned the conversation into a personalized analysis. She can't argue with her own numbers. This is how you move a warm client without pressure.",
+      wrong_feedback:"Referencing other clients feels like deflection, and listing features before addressing the money concern buries the lead. She needs to see her own numbers first."
+    },
+    {
+      avatar:"MP", name:"Mark Palermo", type:"Lapsed retail client",
+      context:"Re-engagement call — no trips in 8 months",
+      quote:"I just haven't had a need. Things slowed down for us this year.",
+      options:[
+        { text:"Understood. When things pick back up, I want to make sure you're thinking of us first. Can I check in with you in Q4?", correct:false },
+        { text:"That makes sense. What's driving the slowdown — is it on the business side or personal travel?", correct:true },
+        { text:"No problem at all. I'll keep you on the list.", correct:false },
+        { text:"We've added some new routes and operators since you flew last — might be worth a quick overview.", correct:false }
+      ],
+      correct_feedback:"You stayed in the conversation instead of accepting the exit. Asking what's driving the slowdown keeps you diagnostic, not desperate — and it surfaces whether there's a real opportunity to solve something.",
+      wrong_feedback:"Scheduling a check-in or offering a product update accepts his frame and delays the conversation indefinitely. Dig into the reason first — that's where the opening lives."
+    },
+    {
+      avatar:"TC", name:"Tom Castellano", type:"New prospect — referred in",
+      context:"Cold intro call, loyalty objection",
+      quote:"I already have a broker I've been with for five years. I'm loyal.",
+      options:[
+        { text:"I'm not asking you to replace anyone. I just want to show you what FlyMore looks like so you have a benchmark. You keep doing exactly what you're doing.", correct:true },
+        { text:"Five years is a long relationship. What would have to happen for you to consider switching?", correct:false },
+        { text:"I respect that. If you ever want a second opinion on pricing, I'm here.", correct:false },
+        { text:"We work with a lot of clients who maintain multiple broker relationships for different trip types.", correct:false }
+      ],
+      correct_feedback:"You removed the threat entirely. You're not asking him to defect — you're offering a reference point. That's low-stakes enough to get the next conversation, and once you're in it, the numbers do the work.",
+      wrong_feedback:"Asking what it would take to switch frames this as a zero-sum choice and activates his loyalty. Positioning as a backup keeps you permanently out of the primary relationship."
+    },
+    {
+      avatar:"RB", name:"Robert Baines", type:"High-net-worth prospect",
+      context:"First conversation — on-demand buyer",
+      quote:"I fly private occasionally but I buy on-demand. I don't like being locked in.",
+      options:[
+        { text:"FlyMore isn't a block or deposit program. You're not pre-paying for hours — it's a relationship structure that gives you better access and pricing without locking up capital.", correct:true },
+        { text:"Totally fair. On-demand works well at lower frequency. What does your travel look like in a typical quarter?", correct:false },
+        { text:"Most of our members said the same thing before they joined. Now they wouldn't go back.", correct:false },
+        { text:"I can put together something more flexible if the standard membership doesn't fit.", correct:false }
+      ],
+      correct_feedback:"You immediately corrected the misconception. He's conflating FlyMore with a block charter. Once he knows it's not a capital commitment, the 'locked in' objection evaporates. Precision over reassurance.",
+      wrong_feedback:"Pivoting to questions or offering customization before correcting the core misunderstanding wastes the moment. He doesn't know what FlyMore actually is — that's the real objection."
+    },
+    {
+      avatar:"LW", name:"Lisa Warren", type:"Lapsed client — service complaint",
+      context:"Re-engagement — prior delay incident",
+      quote:"I had a bad experience with a delay on my last trip and it really put me off.",
+      options:[
+        { text:"That shouldn't have happened. I want to hear the full story — and show you what's changed operationally since then before you make a decision about coming back.", correct:true },
+        { text:"Delays aren't always in our control — operators do their best in difficult conditions.", correct:false },
+        { text:"I'm sorry to hear that. Can you tell me what happened so I can make it right?", correct:false },
+        { text:"We can offer you a discounted rate on your next trip as a gesture of goodwill.", correct:false }
+      ],
+      correct_feedback:"You validated her frustration without being defensive, then pivoted forward. You're not asking her to forget it — you're asking for the chance to demonstrate improvement. That's a credible recovery position.",
+      wrong_feedback:"Deflecting to operator conditions distances you from the problem. Jumping to a discount implies you're buying her back rather than earning it. Own it first, then show what changed."
+    }
+  ],
+  intermediate: [
+    {
+      avatar:"DK", name:"David Kim", type:"High-frequency flyer — referred in",
+      context:"Second call — assistant-managed travel",
+      quote:"My assistant handles all my travel. I don't really want to be in another contract or program.",
+      options:[
+        { text:"FlyMore isn't a contract in the traditional sense. Your assistant gets a dedicated point of contact and pre-negotiated rates — it actually reduces their workload per trip.", correct:true },
+        { text:"Completely understandable — we can work directly with your assistant and keep things informal.", correct:false },
+        { text:"What kinds of programs have felt burdensome in the past?", correct:false },
+        { text:"We can set it up so your assistant has full visibility and controls everything on your behalf.", correct:false }
+      ],
+      correct_feedback:"You neutralized the objection by reframing FlyMore as an operational asset for his assistant, not another thing for him to manage. His assistant is the real decision-influencer here — and you addressed that directly.",
+      wrong_feedback:"Accommodating his avoidance or offering to stay informal doesn't move him toward FlyMore — it extends the status quo. The assistant framing was the unlock and you missed it."
+    },
+    {
+      avatar:"MH", name:"Michelle Huang", type:"Detail-oriented prospect — referred",
+      context:"Follow-up call after pricing review",
+      quote:"I looked at the pricing and I can get cheaper rates on some of the broker marketplaces.",
+      options:[
+        { text:"It depends on the route and timing — we're very competitive on peak routes and short-notice bookings.", correct:false },
+        { text:"Can I ask what routes you were pricing? I'd like to run a direct comparison.", correct:false },
+        { text:"The marketplaces work for some trips. What they don't give you is a dedicated account manager, operator relationships built over years, or someone reachable when something goes sideways at 10pm.", correct:true },
+        { text:"Price-matching isn't something we do, but I can show you what's included that those platforms don't offer.", correct:false }
+      ],
+      correct_feedback:"You didn't argue the price — you shifted the comparison entirely. She's comparing a commodity price to a relationship price, and those aren't the same product. You made the value concrete without being defensive about the number.",
+      wrong_feedback:"Defending on price or running a comparison concedes the frame. You're now in a race to the bottom with a marketplace. The answer isn't a better price — it's a better value equation."
+    },
+    {
+      avatar:"NP", name:"Nina Patel", type:"FlyMore member — renewal at risk",
+      context:"Renewal call — low usage year",
+      quote:"I haven't used it much this year. I'm thinking about not renewing.",
+      options:[
+        { text:"A lot of members go through slow periods. Things tend to pick up in Q4.", correct:false },
+        { text:"Let's pull your usage and figure out what got in the way — I want to make sure it's actually working for you before you decide.", correct:true },
+        { text:"What would it take to keep you for another year?", correct:false },
+        { text:"If you're not flying, it probably doesn't make sense to renew. Let me know if your schedule picks up.", correct:false }
+      ],
+      correct_feedback:"You took ownership of the relationship instead of defending the product. Diagnosing why she hasn't used it signals genuine investment — and it buys you time to solve the real problem before she walks.",
+      wrong_feedback:"Vague reassurances and open negotiating questions put her in control of a conversation trending toward churn. Offering to let her go is the worst outcome — you just gave her permission to leave."
+    },
+    {
+      avatar:"BT", name:"Brian Torres", type:"Prospect — budget scrutiny",
+      context:"Third call — internal approval pending",
+      quote:"My CFO is pushing back on discretionary spend. The timing is just off.",
+      options:[
+        { text:"Totally understand — let me know when the budget picture clears up.", correct:false },
+        { text:"What's the CFO's core concern — is it the annual commitment or the total spend number?", correct:true },
+        { text:"We can defer the start date and lock in today's pricing so you're protected when you're ready.", correct:false },
+        { text:"A lot of companies run FlyMore through ops or T&E rather than discretionary — it might be worth a reframe internally.", correct:false }
+      ],
+      correct_feedback:"You went straight to the CFO's actual objection instead of accepting 'bad timing' at face value. Understanding whether it's the commitment structure or the dollar amount tells you exactly what to solve — and whether there's a path.",
+      wrong_feedback:"Deferring accepts the exit. Offering to lock in pricing is a concession that doesn't solve the CFO's real problem. You need to know what the objection actually is before you can address it."
+    },
+    {
+      avatar:"KS", name:"Karen Shaw", type:"Existing FlyMore member — upgrade conversation",
+      context:"Annual review — usage trending up",
+      quote:"I'm happy with what I have. I don't think I need to upgrade.",
+      options:[
+        { text:"Fair enough — the current tier is serving you well.", correct:false },
+        { text:"Your usage this year puts you in the top tier of your current plan. I want to show you what you'd have saved on three of your trips if you'd been on the next level up.", correct:true },
+        { text:"The upgrade adds priority routing and a dedicated ops line — both things that would have been useful on your recent trips.", correct:false },
+        { text:"What would make the upgrade feel worth it to you?", correct:false }
+      ],
+      correct_feedback:"You made it personal and specific — her trips, her numbers, her savings. That's harder to dismiss than a feature list. You're not selling an upgrade, you're showing her money she already left on the table.",
+      wrong_feedback:"Listing features or asking what would make it worth it puts the burden on her to imagine the value. Show her the value with her own data first — then let her ask questions."
+    },
+    {
+      avatar:"WG", name:"Will Garrett", type:"New prospect — cautious decision-maker",
+      context:"Follow-up — no decision after two weeks",
+      quote:"I just need more time to think about it.",
+      options:[
+        { text:"Of course — take all the time you need. I'll follow up in a couple weeks.", correct:false },
+        { text:"Completely understood. What part of it is still unclear — is it the structure, the pricing, or something else?", correct:true },
+        { text:"I want to make sure I'm not rushing you. Is there someone else involved in this decision?", correct:false },
+        { text:"I can send over a one-pager so you have something to reference while you think it through.", correct:false }
+      ],
+      correct_feedback:"'I need more time' almost always means something specific is unresolved. You asked the right question — isolating the real hesitation puts you back in a problem-solving conversation instead of a waiting game.",
+      wrong_feedback:"Giving open-ended time or sending more materials doesn't move this forward. You need to know what's actually blocking the decision. Everything else is just delay management."
+    }
+  ],
+  advanced: [
+    {
+      avatar:"RS", name:"Randall Stephenson", type:"High-profile prospect — CEO tier",
+      context:"Warm intro via existing member — one prior conversation",
+      quote:"I appreciate the intro but I fly NetJets. I've been with them for over a decade. I'm not really looking.",
+      options:[
+        { text:"I'm not here to replace NetJets — I'd never ask you to walk away from a ten-year relationship. What I'd ask is twenty minutes to show you where we've won on routes and timing that NetJets couldn't cover. If there's no gap, there's no conversation.", correct:true },
+        { text:"NetJets is a great program. What do you like most about how they handle your travel?", correct:false },
+        { text:"A lot of our top clients run us alongside NetJets for specific trip types. It's not an either-or.", correct:false },
+        { text:"Understood — I'll keep you in mind if anything changes on your end.", correct:false }
+      ],
+      correct_feedback:"You didn't compete with NetJets — you found the gap. Asking for twenty minutes to show where you've outperformed on specific routes is credible and low-stakes. You're not asking him to leave a ten-year relationship. You're asking him to know his options. That's a different conversation.",
+      wrong_feedback:"Complimenting NetJets or offering to be a supplement keeps you in a permanent secondary position. Accepting the exit means you never get back in. The only move here is to find the gap without threatening the relationship he already has."
+    },
+    {
+      avatar:"EV", name:"Elaine Voss", type:"Family office principal — ultra-high net worth",
+      context:"Third meeting — decision delayed twice",
+      quote:"We're very selective about vendors. I need to know that Leviate will still be around in five years.",
+      options:[
+        { text:"That's a fair question. Let me send you our financials and some background on our leadership team.", correct:false },
+        { text:"I understand the concern — longevity matters when you're building a travel relationship. What specifically would give you confidence: the company's financial standing, the team continuity, or the operator network?", correct:true },
+        { text:"We've been growing consistently and have no intention of going anywhere. I can put you in touch with some long-term clients who can speak to that.", correct:false },
+        { text:"Honestly, no company can guarantee where they'll be in five years. What I can guarantee is how we operate today.", correct:false }
+      ],
+      correct_feedback:"She's asked a broad question that could be covering three different concerns. You isolated which one is actually driving it — financial stability, team continuity, or network depth — before committing to an answer. Solving the wrong concern loses the deal even if you answer well.",
+      wrong_feedback:"Offering financials or client references before knowing what she's actually worried about is a guess. At this level, you need to know the exact concern before you respond to it."
+    },
+    {
+      avatar:"CM", name:"Charles Merritt", type:"C-suite prospect — sophisticated buyer",
+      context:"Second call — was ready to sign, then went cold",
+      quote:"I talked to my team and there are some concerns about the vendor approval process. It's more complicated than I expected.",
+      options:[
+        { text:"Vendor approval is a real process — I don't want to minimize it. Tell me exactly where it's stuck and who I need to be talking to besides you.", correct:true },
+        { text:"We've gone through vendor approval with several Fortune 500 clients — I can connect you with someone in procurement who's done it before.", correct:false },
+        { text:"What does your vendor approval process typically involve? I want to make sure we're set up to move quickly.", correct:false },
+        { text:"Is there a way to start on a trial basis while the approval is in process?", correct:false }
+      ],
+      correct_feedback:"You acknowledged the friction without pretending it doesn't exist, and immediately asked who else is in the room. If he went cold after being ready to sign, there's a new stakeholder involved. You need to know who that is and get access to them — or the deal dies in procurement.",
+      wrong_feedback:"Offering references or asking process questions treats this as an information problem. It isn't. Someone on his team raised a flag after he was ready to commit. That's a stakeholder problem, and you need to get in front of it directly."
+    },
+    {
+      avatar:"PL", name:"Patricia Leung", type:"Prospect — competitor client",
+      context:"First real conversation — uses a direct competitor",
+      quote:"We've been happy with our current provider. I'm not sure what you could offer that's different.",
+      options:[
+        { text:"I'd rather not spend time talking about what makes us different in the abstract. Can you tell me about the last trip that didn't go exactly the way you wanted it to?", correct:true },
+        { text:"What do you value most about your current provider — is it pricing, availability, or the relationship?", correct:false },
+        { text:"We focus on complex, logistically-challenging trips that most brokers hand off. That's where we tend to outperform.", correct:false },
+        { text:"I'm not here to talk you out of a relationship that's working. But I'd like to show you what we do differently on a specific type of trip.", correct:false }
+      ],
+      correct_feedback:"You skipped the abstract comparison entirely and asked for the one thing that will actually open the door — the trip that fell short. Every client has one. When she tells you that story, you know exactly what problem to solve, and you're no longer competing on features.",
+      wrong_feedback:"Asking what she values or pitching your differentiators keeps you in a feature comparison where her current provider has the advantage of incumbency. You need a crack in the relationship — and the only way to find it is to ask about the friction, not the satisfaction."
+    },
+    {
+      avatar:"JH", name:"Jonathan Hale", type:"Existing FlyMore member — escalation risk",
+      context:"Inbound complaint — operational issue on recent trip",
+      quote:"This is the second time something has gone wrong. I'm starting to wonder if this is just how it is.",
+      options:[
+        { text:"I hear you — two incidents is a pattern, not bad luck. I want to review both trips in detail and come back to you with a specific account of what happened and what we're changing. Before you make any decisions.", correct:true },
+        { text:"I completely understand your frustration. This is not the standard we hold ourselves to and I take full responsibility.", correct:false },
+        { text:"I'm not going to make excuses. Can we get on a call this week so I can walk through both incidents with you?", correct:false },
+        { text:"Two trips out of how many total? I want to make sure we're looking at this in context.", correct:false }
+      ],
+      correct_feedback:"You acknowledged the pattern, took ownership without collapsing into apology, committed to a specific deliverable, and asked him to hold off on a decision until you've done the work. That's how you retain a client who's already moving toward the exit.",
+      wrong_feedback:"Full apologies without a concrete next step feel hollow at this point. Framing it as 'two out of how many' sounds like you're minimizing — and at this stage, that ends the relationship."
+    },
+    {
+      avatar:"GL", name:"Graham Lyle", type:"Ultra-high-value prospect — complex needs",
+      context:"Intro meeting — referred by board member",
+      quote:"I've been burned by private aviation companies before. Everyone promises white-glove and delivers mediocre. Why are you different?",
+      options:[
+        { text:"I'm not going to tell you we're different — everyone says that. What I'll do is give you a trip that proves it. Tell me your most difficult routing from the last year and let me show you how we would have handled it.", correct:true },
+        { text:"I understand the skepticism — it's warranted. Our account managers have an average tenure of six years and own every trip from booking to wheels down.", correct:false },
+        { text:"What went wrong with the previous providers? I want to make sure we don't repeat the same mistakes.", correct:false },
+        { text:"You're right to be skeptical. The only thing I can offer is references from clients who've been with us for three or more years.", correct:false }
+      ],
+      correct_feedback:"You didn't try to out-promise the people who burned him — you removed the promise entirely and replaced it with a proof of concept. Asking for his hardest routing reframes the entire conversation: you're not competing on claims, you're competing on execution.",
+      wrong_feedback:"Credentials, tenure stats, and references are exactly what the providers who burned him also offered. You can't win on claims with someone whose trust has already been broken. The only way in is to demonstrate, not assert."
+    }
+  ]
+};
+
+const VERDICTS = {
+  beginner: [
+    { min:84, v:"Instincts are there.",          n:"You're reading clear signals and responding with positioning, not just product. Move to Intermediate." },
+    { min:50, v:"Getting there.",                 n:"You're directionally right but defaulting to accommodation on close calls. Review the misses — the pattern matters." },
+    { min:0,  v:"Start here again.",              n:"The instinct to be agreeable is costing you. Every objection is an invitation to reframe, not a signal to back down." }
+  ],
+  intermediate: [
+    { min:84, v:"Solid judgment under pressure.", n:"You're isolating the real objection before responding. That's the skill. Move to Advanced." },
+    { min:50, v:"Close, but not consistent.",     n:"You're getting the direction right but losing nuanced reads. The misses have a pattern — find it." },
+    { min:0,  v:"Keep working the scenarios.",    n:"Intermediate requires separating what the client says from what they mean. You're not there yet." }
+  ],
+  advanced: [
+    { min:84, v:"You can close the room.",        n:"You're reading intent, not just words, and responding at the level the client is operating. That's rare." },
+    { min:50, v:"Sharp, not yet elite.",           n:"You're finding the right framing most of the time but losing high-stakes reads. The advanced scenarios punish assumptions." },
+    { min:0,  v:"Advanced is unforgiving.",       n:"At this level, the wrong move costs the relationship. Go back to Intermediate, find the gaps, and return." }
+  ]
+};
+
+const LEVEL_LABELS = { beginner:'Beginner', intermediate:'Intermediate', advanced:'Advanced' };
+const LEVEL_BADGE_CLASS = { beginner:'badge-b', intermediate:'badge-i', advanced:'badge-a' };
+const LEVEL_PILL_STYLE = {
+  beginner:     'background:#E1F5EE;color:#0F6E56',
+  intermediate: 'background:#FAEEDA;color:#854F0B',
+  advanced:     'background:#FAECE7;color:#993C1D'
+};
+const CARD_BDR  = { beginner:'bdr-b', intermediate:'bdr-i', advanced:'bdr-a' };
+const AV_CLASS  = { beginner:'av-b',  intermediate:'av-i',  advanced:'av-a'  };
+const FILL_CLASS = { beginner:'fill-b', intermediate:'fill-i', advanced:'fill-a' };
+
+let level = null, current = 0, results = [], scenarios = [];
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function selectLevel(l) {
+  level = l;
+  ['beginner','intermediate','advanced'].forEach(x => {
+    document.getElementById('card-' + x).className = 'level-card' + (x === l ? ' active-' + x : '');
+  });
+  const btn = document.getElementById('start-btn');
+  btn.textContent = 'Start ' + LEVEL_LABELS[l] + ' →';
+  btn.classList.add('ready');
+}
+
+function startSim() {
+  if (!level) return;
+  current = 0; results = [];
+  scenarios = shuffle(SCENARIOS[level]);
+  show('sim-screen');
+  buildDots();
+  loadScenario(0);
+}
+
+function show(id) {
+  ['level-screen','sim-screen','results-screen'].forEach(s => {
+    document.getElementById(s).style.display = s === id ? 'block' : 'none';
+  });
+  if (id === 'sim-screen')     document.querySelector('.sim-screen').style.display = 'block';
+  if (id === 'results-screen') document.querySelector('.results-screen').style.display = 'block';
+}
+
+function buildDots() {
+  const row = document.getElementById('score-row');
+  row.innerHTML = '';
+  scenarios.forEach((_, i) => {
+    const d = document.createElement('div');
+    d.className = 'dot';
+    d.id = 'dot-' + i;
+    row.appendChild(d);
+  });
+}
+
+function loadScenario(idx) {
+  const s = scenarios[idx];
+  document.getElementById('scenario-label').textContent = 'Scenario ' + (idx + 1) + ' of ' + scenarios.length;
+  const pill = document.getElementById('level-pill');
+  pill.textContent = LEVEL_LABELS[level];
+  pill.setAttribute('style', LEVEL_PILL_STYLE[level]);
+
+  const card = document.getElementById('client-card');
+  card.className = 'client-card ' + CARD_BDR[level];
+
+  const av = document.getElementById('av');
+  av.textContent = s.avatar;
+  av.className = 'avatar ' + AV_CLASS[level];
+
+  document.getElementById('client-name').textContent  = s.name;
+  document.getElementById('client-type').textContent  = s.type;
+  document.getElementById('context-tag').textContent  = s.context;
+  document.getElementById('client-quote').textContent = '\u201C' + s.quote + '\u201D';
+
+  const fill = document.getElementById('progress-fill');
+  fill.style.width = ((idx / scenarios.length) * 100) + '%';
+  fill.className = 'progress-fill ' + FILL_CLASS[level];
+
+  const opts = document.getElementById('options');
+  opts.innerHTML = '';
+  shuffle(s.options).forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.textContent = opt.text;
+    btn.onclick = () => handleSelect(opt, s, btn, opts);
+    opts.appendChild(btn);
+  });
+
+  const fb = document.getElementById('feedback');
+  fb.style.display = 'none';
+  fb.className = 'feedback';
+  document.getElementById('next-btn').style.display = 'none';
+}
+
+function handleSelect(opt, scenario, clicked, optsEl) {
+  optsEl.querySelectorAll('.opt-btn').forEach(b => {
+    b.disabled = true;
+    if (b.textContent === scenario.options.find(o => o.correct).text && b !== clicked) {
+      b.className = 'opt-btn opt-reveal';
+    }
+  });
+
+  const fb = document.getElementById('feedback');
+  if (opt.correct) {
+    clicked.className = 'opt-btn opt-correct';
+    fb.className = 'feedback fb-correct';
+    document.getElementById('fb-title').textContent = 'Strong response.';
+    results.push(true);
+    document.getElementById('dot-' + current).className = 'dot dot-correct';
+  } else {
+    clicked.className = 'opt-btn opt-wrong';
+    fb.className = 'feedback fb-wrong';
+    document.getElementById('fb-title').textContent = 'Not quite.';
+    results.push(false);
+    document.getElementById('dot-' + current).className = 'dot dot-wrong';
+  }
+  document.getElementById('fb-body').textContent = opt.correct ? scenario.correct_feedback : scenario.wrong_feedback;
+  fb.style.display = 'block';
+  document.getElementById('next-btn').style.display = 'inline-block';
+}
+
+function advance() {
+  current++;
+  if (current >= scenarios.length) showResults();
+  else loadScenario(current);
+}
+
+function showResults() {
+  document.getElementById('progress-fill').style.width = '100%';
+  show('results-screen');
+
+  const correct = results.filter(Boolean).length;
+  const total   = results.length;
+  const pct     = Math.round((correct / total) * 100);
+  const match   = VERDICTS[level].find(r => pct >= r.min);
+
+  const badge = document.getElementById('res-badge');
+  badge.textContent = LEVEL_LABELS[level];
+  badge.className = 'results-badge ' + LEVEL_BADGE_CLASS[level];
+
+  document.getElementById('res-score').textContent   = correct + '/' + total;
+  document.getElementById('res-verdict').textContent = match.v;
+  document.getElementById('res-note').textContent    = match.n;
+
+  const dots = document.getElementById('res-dots');
+  dots.innerHTML = '';
+  results.forEach(r => {
+    const d = document.createElement('div');
+    d.className = 'dot ' + (r ? 'dot-correct' : 'dot-wrong');
+    dots.appendChild(d);
+  });
+}
+
+function restartSame() {
+  current = 0; results = [];
+  scenarios = shuffle(SCENARIOS[level]);
+  show('sim-screen');
+  buildDots();
+  loadScenario(0);
+}
+
+function goMenu() {
+  show('level-screen');
+  level = null;
+  ['beginner','intermediate','advanced'].forEach(x => {
+    document.getElementById('card-' + x).className = 'level-card';
+  });
+  const btn = document.getElementById('start-btn');
+  btn.textContent = 'Select a level to begin';
+  btn.classList.remove('ready');
+}
+</script>
+
+</body>
+</html>
